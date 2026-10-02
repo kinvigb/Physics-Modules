@@ -232,3 +232,72 @@ def H_Graphene(n, m):
                 H[i, j] = 0.0
                 
     return H, scaling_matrix
+
+#Improved 1D function - Left in old for legacy operations
+def oned_h_2(structure ,N , inpt=None, oupt=None,  A=(1/50), B=(1/93), C=(1/75) , Zin=(1/50), Zout=(1/50), looped=False, site_con = False, site = 0, Zsite = 1/50, return_H=True):
+    if looped == False: 
+        M = np.zeros((N+1,N+1), dtype = complex)
+        for i, val in enumerate(structure[-1]):
+            M[i,i+1] = A if val == 'A' else (B if val == 'B' else C)
+            M[i+1,i] = A if val == 'A' else (B if val == 'B' else C)
+            
+        if inpt != None:
+            M[inpt,inpt] += 1j * Zin
+        if oupt != None:
+            M[oupt,oupt] += 1j * Zout
+        if site_con == True:
+            M[site,site] += 1j * Zsite
+            
+        if not return_H:
+            return M, None
+
+        H = np.zeros((N+1,N+1), dtype = complex)
+        for i in range(N):
+            i=int(i)
+            H[i,i+1] = M[i,i+1]/( np.sqrt(sum(M[i+1,:])) * np.sqrt(sum(M[:,i])) )
+            H[i+1,i] = H[i,i+1]
+                
+        if inpt != None:
+            H[inpt,inpt] = 1j * Zin / ( np.sqrt(sum(M[inpt,:])) **2 )
+            
+        if oupt != None:                
+            H[oupt,oupt] = 1j * Zout / ( np.sqrt(sum(M[oupt,:])) **2 )
+              
+        if site_con == True:
+            H[site,site] = 1j * Zsite / ( np.sqrt(sum(M[site,:])) **2 )
+            
+   
+    else:
+        M = np.zeros((N,N), dtype = complex)
+        
+        for i, val in enumerate(structure[-1]):
+            if i == N-1:
+                M[i,0] = A if val == 'A' else (B if val == 'B' else C)
+                M[0,i] = A if val == 'A' else (B if val == 'B' else C)
+            else:
+                M[i,i+1] = A if val == 'A' else (B if val == 'B' else C)
+                M[i+1,i] = A if val == 'A' else (B if val == 'B' else C)
+        if not return_H:
+            return M, None
+
+        
+        H = np.zeros((N,N), dtype = complex)
+        for i in range(N):
+            i=int(i)
+            if i==N-1:
+                H[i,0] = M[i,0]/( np.sqrt(sum(M[i,:])) * np.sqrt(sum(M[:,i])) )
+                H[0,i] = H[i,0]
+            else:    
+                H[i,i+1] = M[i,i+1]/( np.sqrt(sum(M[i+1,:])) * np.sqrt(sum(M[:,i])) )
+                H[i+1,i] = H[i,i+1]
+            
+            if inpt != None:
+               H[inpt,inpt] = 1j * Zin / ( np.sqrt(sum(M[inpt,:])) **2 )
+               
+            if oupt != None:                
+               H[oupt,oupt] = 1j * Zout / ( np.sqrt(sum(M[oupt,:])) **2 )
+                 
+            if site_con == True:
+               H[site,site] = 1j * Zsite / ( np.sqrt(sum(M[site,:])) **2 )
+    
+    return M, H
