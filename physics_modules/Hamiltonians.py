@@ -64,14 +64,11 @@ def oned_h(structure ,N , inpt=None, oupt=None,  A=(1/50), B=(1/93), C=(1/75) , 
 
         
         H = np.zeros((N,N), dtype = complex)
+        node_sums = np.sum(M, axis=1)
         for i in range(N):
-            i=int(i)
-            if i==N-1:
-                H[i,0] = M[i,0]/( np.sqrt(sum(M[i,:])) * np.sqrt(sum(M[:,i])) )
-                H[0,i] = H[i,0]
-            else:    
-                H[i,i+1] = M[i,i+1]/( np.sqrt(sum(M[i+1,:])) * np.sqrt(sum(M[:,i])) )
-                H[i+1,i] = H[i,i+1]
+            j = (i + 1) % N
+            H[i, j] = M[i, j] / (np.sqrt(node_sums[j]) * np.sqrt(node_sums[i]))
+            H[j, i] = H[i, j]
             
             if inpt is not None:
                 if inpt == 0:
@@ -282,14 +279,11 @@ def oned_h_2(structure ,N , inpt=None, oupt=None,  A=(1/50), B=(1/93), C=(1/75) 
 
         
         H = np.zeros((N,N), dtype = complex)
+        node_sums = np.sum(M, axis=1)
         for i in range(N):
-            i=int(i)
-            if i==N-1:
-                H[i,0] = M[i,0]/( np.sqrt(sum(M[i,:])) * np.sqrt(sum(M[:,i])) )
-                H[0,i] = H[i,0]
-            else:    
-                H[i,i+1] = M[i,i+1]/( np.sqrt(sum(M[i+1,:])) * np.sqrt(sum(M[:,i])) )
-                H[i+1,i] = H[i,i+1]
+            j = (i + 1) % N
+            H[i, j] = M[i, j] / (np.sqrt(node_sums[j]) * np.sqrt(node_sums[i]))
+            H[j, i] = H[i, j]
             
             if inpt != None:
                H[inpt,inpt] = 1j * Zin / ( np.sqrt(sum(M[inpt,:])) **2 )
