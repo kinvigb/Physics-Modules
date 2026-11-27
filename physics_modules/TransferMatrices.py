@@ -66,7 +66,7 @@ def _crossed_matrix(t, d, eps):
     b_t = 1j * t * s / sq_diff
     b_d = 1j * d * s / sq_diff
     c_t = 1j * t * (1.0 - chi * eps**2) / s
-    c_d = 1j * d * (1.0 - chi * eps**2) / s
+    c_d = 1j * d * (1.0 + chi * eps**2) / s
 
     return np.array([
         [ a_t,  a_d,  b_t,  b_d],
