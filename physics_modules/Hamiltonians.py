@@ -144,50 +144,45 @@ def bdg_h_l(i, N, u, t, d):
     
     return Hbdg
 
-def bdg_h( N, u, t, d):
+def bdg_h(N, u, t, d):
+    if N % 2 != 0 or N < 4:
+        raise ValueError("N must be an even integer >= 4.")
+    
+    M = N // 2
+    sig_bulk = (abs(u) + 2*abs(t) + 2*abs(d))**(-0.5)
+    sig_end = (abs(u) + abs(t) + abs(d))**(-0.5)
+    
+    # Precompute sigma_n for each site n = 0, ..., M-1
+    sigma = np.full(M, sig_bulk)
+    sigma[0] = sig_end
+    sigma[-1] = sig_end
+    
     Hbdg = np.zeros((N, N))
-    i=0
-    while i < N:
-        i = int(i)
-        if i==0:
-            sig_n = (abs(u) + abs(t) + abs(d))**(-1/2)
-            sig_n1 = (abs(u) + abs(t) + abs(t) + abs(d)+ abs(d))**(-1/2)
-            sig_neg = 0
-        elif i==N-4:
-            sig_n = (abs(u) + abs(t) + abs(t) + abs(d) + abs(d))**(-1/2)
-            sig_n1 = (abs(t) + abs(d))**(-1/2)
-            sig_neg = (abs(u) + abs(t) + abs(t) + abs(d) + abs(d))**(-1/2)
-            
-        elif i==N-2:
-            sig_n = (abs(u) + abs(t) + abs(d))**(-1/2)
-            sig_n1 = 0
-            sig_neg = (abs(u) + abs(t) + abs(t) + abs(d) + abs(d))**(-1/2)
-        else:
-            sig_n = (abs(u) + abs(t) + abs(t) + abs(d) + abs(d))**(-1/2)
-            sig_n1 = (abs(u) + abs(t) + abs(t) + abs(d)+ abs(d))**(-1/2)
-            sig_neg = (abs(u) + abs(t) + abs(t) + abs(d) + abs(d))**(-1/2)
-            
-            
-            
-            
-        Hbdg[i, i] = sig_n*u*sig_n
-        Hbdg[i+1, i+1] = -1*sig_n*u*sig_n
     
-        if i+3 <= N:
-            Hbdg[i, i+2] = sig_n*t*sig_n1         
-            Hbdg[i+1, i+3] = -1*sig_n*t*sig_n1
-    
-            Hbdg[i, i+3] = sig_n*d*sig_n1
-            Hbdg[i+1, i+2] = -1*sig_n*d*sig_n1
-        if i-2 >= 0:
-            Hbdg[i, i-2] = sig_n*t*sig_neg
-            Hbdg[i+1, i-1] = -1*sig_n*t*sig_neg
-    
-            Hbdg[i, i-1] = -1*sig_n*d*sig_neg
-            Hbdg[i+1, i-2] = sig_n*d*sig_neg
-    
-        i += 2
-    
+    for n in range(M):
+        i = 2 * n
+        sig_n = sigma[n]
+        
+        # On-site terms
+        Hbdg[i, i] = sig_n * u * sig_n
+        Hbdg[i+1, i+1] = -sig_n * u * sig_n
+        
+        # (n, n+1) terms
+        if n + 1 < M:
+            sig_n1 = sigma[n + 1]
+            Hbdg[i, i+2] = sig_n * t * sig_n1
+            Hbdg[i+1, i+3] = -sig_n * t * sig_n1
+            Hbdg[i, i+3] = sig_n * d * sig_n1
+            Hbdg[i+1, i+2] = -sig_n * d * sig_n1
+            
+        # (n, n-1) terms
+        if n - 1 >= 0:
+            sig_neg = sigma[n - 1]
+            Hbdg[i, i-2] = sig_n * t * sig_neg
+            Hbdg[i+1, i-1] = -sig_n * t * sig_neg
+            Hbdg[i, i-1] = -sig_n * d * sig_neg
+            Hbdg[i+1, i-2] = sig_n * d * sig_neg
+            
     return Hbdg
 
 
